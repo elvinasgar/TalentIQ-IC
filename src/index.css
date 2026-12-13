@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/*
+  TalentIQ by IndustrCons — design tokens.
+  No IndustrCons brand palette was present in the repository, so the spec's
+  fallback direction is used: deep navy, blue, white, neutral grey, subtle accents.
+  Change the values here to re-brand the whole app.
+*/
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-navy-950: #071226;
+  --color-navy-900: #0b1b38;
+  --color-navy-800: #112649;
+  --color-navy-700: #1a3566;
+  --color-brand-600: #1f5eff;
+  --color-brand-500: #3a74ff;
+  --color-brand-400: #6b96ff;
+  --color-brand-100: #e4ecff;
+  --color-brand-50: #f2f6ff;
+  --color-accent-teal: #14b8a6;
+  --color-accent-amber: #f59e0b;
+  --color-accent-rose: #e11d48;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-slate-50 text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+/* Print: only the CV preview is printed when exporting via the browser. */
+@media print {
+  body * { visibility: hidden !important; }
+  #cv-print-area, #cv-print-area * { visibility: visible !important; }
+  #cv-print-area { position: absolute; inset: 0; box-shadow: none !important; }
+}

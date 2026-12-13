@@ -1,0 +1,83 @@
+# TalentIQ by IndustrCons — Frontend MVP
+
+Career & talent intelligence platform. This repository is the **frontend-only MVP**: React, TypeScript, Tailwind CSS and LocalStorage.
+No backend, database, authentication or payments are included yet.
+
+## Run
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + production build
+npm run preview    # serve the production build on :4173
+```
+
+## What works
+
+| Module | Status | Notes |
+|---|---|---|
+| Landing page | Works | Responsive; links only to pages that exist |
+| Dashboard | Works | Profile completeness, KPIs, pipeline, next steps |
+| CV Studio | Works | Create, edit, validate, duplicate, delete, versions, live preview, PDF export, print |
+| CV Analysis | Works | **Rule-based** score with weighted, explained criteria (not AI) |
+| Job Matching | Works | Paste/upload .txt/.md job description; **rule-based** match; cover letter is a **demo template** |
+| Career Roadmap | Works | **Template-based** (demo), industry × level library |
+| Interview Simulator | Works | Demo question bank; **rule-based** feedback; STAR template |
+| Career Portfolio | Works | Edit, validate, export as a standalone HTML file |
+| Application Tracker | Works | Pipeline board + list, search, filter, sort, add/edit/delete, status moves |
+| Settings | Works | Profile, default template, AI status, export/reset/delete data |
+
+## Demo vs real
+
+- Every result is labelled. "Rule-based" means deterministic local checks. "Demo" means sample or template content.
+- Nothing is presented as AI output unless a server AI service is configured (see below). No such service is included in this repo.
+- Sample data (persona "Aysel Karimova") is fictional and seeded on first visit. Reset or delete it in Settings.
+
+## Architecture
+
+```
+src/
+  components/   UI primitives (ui/), layout (AppShell), feature components (cv/)
+  pages/        One file per route; pages only compose components and services
+  hooks/        useStored (subscribe to storage), useTransientMessage
+  services/
+    storage/      StorageAdapter interface + LocalStorageAdapter (the only code touching localStorage)
+    repositories/ Collection/Singleton contracts + concrete repositories (swap for API clients later)
+    analysis/     Rule-based CV analyzer and job matcher (pure functions)
+    ai/           aiGateway: single entry point for AI; falls back to demo output
+    career/       Roadmap templates, cover letter draft
+    interview/    Question bank and answer evaluation
+    cv/           Resume helpers, validation, bullet tips
+    export/       PDF (jsPDF) and portfolio HTML export
+  data/         Sample data, skill taxonomy, role keyword libraries
+  types/        Domain models (mirror the planned database entities)
+```
+
+Components never call `localStorage` or AI endpoints directly. Pages read through repositories and call services.
+
+## Environment variables
+
+See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` must point to **your own server**, which holds provider keys.
+
+## Known limitations
+
+- No login, registration, password recovery or account system. Settings explains this.
+- No backend, so no public hosted portfolio URL. Export the HTML file and host it yourself.
+- No real AI analysis, rewriting, or generated interview questions. The `aiGateway` is ready for a server endpoint.
+- Interface translation is not included; CV content can be written in English, Azerbaijani, Turkish or Russian.
+- Job URLs are stored for reference only. Browsers cannot fetch job pages reliably, so paste the text.
+- File upload accepts `.txt` and `.md` only. PDF and DOCX parsing needs a server.
+- Not built: Pricing, About, Contact, Features pages; admin pages; recruiter portal; subscriptions; voice and video interviews.
+- Grammar checking, recruiter-perspective review and ATS-parsing guarantees are out of scope. No compatibility claims are made.
+- Data is per browser. Clearing site data erases it, so export a backup first.
+
+## Next steps (backend phase)
+
+1. Implement API-backed repositories behind the existing `Collection`/`Singleton` contracts.
+2. Add authentication and row-level security, then move `profile`/`resumes`/`applications` server-side.
+3. Implement the server AI endpoint with provider keys, structured JSON validation, usage logging and quotas.
+4. Add the missing public and admin pages once the core flows are backed by real data.
+
+## Single-file preview
+
+`dist/` holds the production build. To make a single HTML file that opens without a server, run `npm run build`, then inline `dist/assets/*.js` and `dist/assets/*.css` into `dist/index.html`. The project is not configured to do this automatically.
