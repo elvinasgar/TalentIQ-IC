@@ -2,20 +2,40 @@
 // the explicit criteria below, and each criterion returns a note explaining
 // how its score was derived, so users can see exactly why they scored as they did.
 
-import type { AnalysisCriterion, CriterionKey, Resume, ResumeAnalysis } from '../../types/models';
+import type { AnalysisCriterion, CriterionKey, Resume, ResumeAnalysis, ReviewLens } from '../../types/models';
 import { STRONG_VERBS, WEAK_PHRASES, keywordsForRole } from '../../data/taxonomy';
 import { newId, nowIso } from '../utils/ids';
 
-const CRITERIA: { key: CriterionKey; label: string; weight: number }[] = [
-  { key: 'contact', label: 'Contact details', weight: 10 },
-  { key: 'summary', label: 'Professional summary', weight: 10 },
-  { key: 'experience', label: 'Experience section', weight: 25 },
-  { key: 'quantified', label: 'Measurable achievements', weight: 20 },
-  { key: 'skills', label: 'Skills coverage', weight: 15 },
-  { key: 'education', label: 'Education', weight: 5 },
-  { key: 'length', label: 'Length', weight: 5 },
-  { key: 'structure', label: 'Structure & completeness', weight: 10 },
-];
+const LABELS: Record<CriterionKey, string> = {
+  contact: 'Contact details',
+  summary: 'Professional summary',
+  experience: 'Experience section',
+  quantified: 'Measurable achievements',
+  skills: 'Skills coverage',
+  education: 'Education',
+  length: 'Length',
+  structure: 'Structure & completeness',
+};
+
+/**
+ * Criterion weights per review lens. Each set sums to 100.
+ *  - ats: parsing and keyword coverage matter most.
+ *  - hr: a quick screener checks contact, clarity, education and dates.
+ *  - hiring-manager: scope and measurable results matter most.
+ */
+export const LENS_WEIGHTS: Record<ReviewLens, Record<CriterionKey, number>> = {
+  ats: { contact: 10, summary: 5, experience: 20, quantified: 10, skills: 25, education: 10, length: 10, structure: 10 },
+  hr: { contact: 15, summary: 15, experience: 20, quantified: 10, skills: 10, education: 15, length: 10, structure: 5 },
+  'hiring-manager': { contact: 5, summary: 10, experience: 25, quantified: 35, skills: 10, education: 5, length: 5, structure: 5 },
+};
+
+export const LENS_INFO: Record<ReviewLens, { label: string; description: string }> = {
+  ats: { label: 'ATS check', description: 'How well automated systems can parse and match your CV. No compatibility is guaranteed.' },
+  hr: { label: 'HR screener', description: 'A quick first-pass check: contact, clarity, dates and education.' },
+  'hiring-manager': { label: 'Project / hiring manager', description: 'Scope, responsibility and measurable results.' },
+};
+
+const CRITERIA_KEYS = Object.keys(LABELS) as CriterionKey[];
 
 const NUMBER_PATTERN = /\d|%|\$|€|₼|\bpercent\b|\bmillion\b|\bthousand\b/i;
 
@@ -25,7 +45,7 @@ function clamp(n: number) {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 
-export function analyzeResume(resume: Resume): ResumeAnalysis {
+export function analyzeResume(resume: Resume, lens: ReviewLens = 'ats'): ResumeAnalysis {
   const bullets = resume.experience.flatMap((e) => e.bullets.filter((b) => b.trim().length > 0));
   const allText = [
     resume.summary,
@@ -45,17 +65,20 @@ export function analyzeResume(resume: Resume): ResumeAnalysis {
     structure: scoreStructure(resume),
   };
 
-  const criteria: AnalysisCriterion[] = CRITERIA.map((c) => ({
-    key: c.key,
-    label: c.label,
-    weight: c.weight,
-    score: clamp(scores[c.key].score),
-    note: scores[c.key].note,
+  const weights = LENS_WEIGHTS[lens];
+  const criteria: AnalysisCriterion[] = CRITERIA_KEYS.map((key) => ({
+    key,
+    label: LABELS[key],
+    weight: weights[key],
+    score: clamp(scores[key].score),
+    note: scores[key].note,
   }));
 
   const overallScore = clamp(
     criteria.reduce((sum, c) => sum + (c.score * c.weight) / 100, 0),
   );
+
+  const layoutRisks = layoutRisksFor(resume);
 
   const strengths = criteria
     .filter((c) => c.score >= 75)
@@ -75,6 +98,8 @@ export function analyzeResume(resume: Resume): ResumeAnalysis {
     id: newId(),
     resumeId: resume.id,
     source: 'local-rules',
+    lens,
+    layoutRisks,
     overallScore,
     criteria,
     strengths,
@@ -208,4 +233,19 @@ function buildRecommendations(r: Resume, criteria: AnalysisCriterion[], bullets:
 
 function allTextOf(r: Resume) {
   return [r.summary, ...r.experience.flatMap((e) => [e.role, ...e.bullets])].join(' ');
+}
+
+/** Layout choices that commonly cause problems for automated parsers. Advisory only. */
+export function layoutRisksFor(resume: Resume): string[] {
+  const risks: string[] = [];
+  if (resume.template === 'modern') {
+    risks.push('Two-column layout: some ATS parsers read the sidebar and main column in the wrong order. Consider the ATS-friendly or minimal template for applications that are parsed automatically.');
+  }
+  if (resume.photo && resume.photoPosition !== 'none' && resume.template !== 'ats') {
+    risks.push('A photo is included. Some ATS systems and recruiters ignore images. Photos are normal in some countries and not in others, so check the local convention for your target employer.');
+  }
+  if (resume.attachment) {
+    risks.push('An original file is attached. Make sure it is the latest version before you send it, since it may differ from the CV built here.');
+  }
+  return risks;
 }

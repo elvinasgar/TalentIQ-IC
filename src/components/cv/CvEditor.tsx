@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Plus, Trash2, Wand2 } from 'lucide-react';
-import type { Resume, ResumeTemplate } from '../../types/models';
+import type { Resume } from '../../types/models';
 import { Button, Card, CardTitle, Field, Input, Select, Textarea, Badge } from '../ui';
-import { TEMPLATE_INFO, emptyEducation, emptyExperience, parseList } from '../../services/cv/resumeFactory';
+import { TEMPLATE_INFO, emptyEducation, emptyExperience, emptyExtraSection, parseList } from '../../services/cv/resumeFactory';
+import { TemplateGallery } from './TemplateGallery';
+import { shrinkImage } from '../../services/utils/files';
 import { suggestBulletRewrite } from '../../services/cv/writingAssistant';
 
 interface Props {
@@ -11,20 +13,23 @@ interface Props {
   onChange: (next: Resume) => void;
 }
 
-export type EditorSection = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'extras' | 'settings';
+export type EditorSection = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'extras' | 'settings' | 'design' | 'more';
 
 export const EDITOR_SECTIONS: { id: EditorSection; label: string }[] = [
   { id: 'settings', label: 'Setup' },
+  { id: 'design', label: 'Design & photo' },
   { id: 'personal', label: 'Contact' },
   { id: 'summary', label: 'Summary' },
   { id: 'experience', label: 'Experience' },
   { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills' },
   { id: 'extras', label: 'Certs & Projects' },
+  { id: 'more', label: 'More sections' },
 ];
 
 export function CvEditor({ draft, errors, onChange }: Props) {
   const [section, setSection] = useState<EditorSection>('settings');
+  const [photoError, setPhotoError] = useState('');
   const set = (patch: Partial<Resume>) => onChange({ ...draft, ...patch });
   const setPersonal = (key: keyof Resume['personal'], value: string) => set({ personal: { ...draft.personal, [key]: value } });
 
@@ -47,6 +52,95 @@ export function CvEditor({ draft, errors, onChange }: Props) {
         ))}
       </div>
 
+      {section === 'design' && (
+        <div className="space-y-4">
+          <Card>
+            <CardTitle>Template</CardTitle>
+            <TemplateGallery value={draft.template} accent={draft.accent} onSelect={(t) => set({ template: t })} />
+            <p className="mt-3 text-xs text-slate-500">{TEMPLATE_INFO[draft.template].description}</p>
+          </Card>
+          <Card>
+            <CardTitle>Photo & colour</CardTitle>
+            <div className="grid gap-5 sm:grid-cols-[120px_minmax(0,1fr)]">
+              <div className="flex flex-col items-center gap-2">
+                {draft.photo ? (
+                  <img src={draft.photo} alt="Your CV photo" className="h-24 w-24 rounded-full object-cover ring-2 ring-slate-200" />
+                ) : (
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-400">No photo</div>
+                )}
+                <label className="cursor-pointer text-xs font-medium text-brand-600 hover:text-brand-500">
+                  {draft.photo ? 'Change photo' : 'Upload photo'}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      if (file.size > 10 * 1024 * 1024) { setPhotoError('Choose an image under 10 MB.'); return; }
+                      try {
+                        const photo = await shrinkImage(file);
+                        // Show the photo straight away: pick a sensible position if none is set.
+                        const position = draft.photoPosition !== 'none' ? draft.photoPosition : draft.template === 'modern' ? 'sidebar' : 'top-left';
+                        set({ photo, photoPosition: draft.template === 'ats' ? 'none' : position });
+                        setPhotoError('');
+                      } catch (err) {
+                        setPhotoError(err instanceof Error ? err.message : 'Could not use this image.');
+                      }
+                    }}
+                  />
+                </label>
+                {draft.photo && (
+                  <button className="text-xs text-slate-500 underline underline-offset-2" onClick={() => set({ photo: '', photoPosition: 'none' })}>Remove</button>
+                )}
+              </div>
+              <div className="space-y-4">
+                {photoError && <p role="alert" className="text-xs text-rose-600">{photoError}</p>}
+                <Field id="photo-pos" label="Photo position" hint={draft.template === 'ats' ? 'The ATS template never shows a photo, so parsers see plain text.' : 'Used by the visual templates.'}>
+                  <Select id="photo-pos" value={draft.photoPosition} onChange={(e) => set({ photoPosition: e.target.value as Resume['photoPosition'] })} disabled={draft.template === 'ats'}>
+                    <option value="none">No photo</option>
+                    <option value="top-left">Top left</option>
+                    <option value="top-right">Top right</option>
+                    <option value="sidebar">Sidebar (modern layout)</option>
+                  </Select>
+                </Field>
+                <Field id="accent" label="Accent colour" hint="Used for headings and the sidebar in visual templates.">
+                  <div className="flex items-center gap-3">
+                    <input id="accent" type="color" value={draft.accent} onChange={(e) => set({ accent: e.target.value })} className="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1" />
+                    <span className="text-xs text-slate-500">{draft.accent}</span>
+                  </div>
+                </Field>
+                <p className="text-xs text-slate-500">Photos are resized in your browser and stored only on this device. Use a clear, recent, head-and-shoulders photo, or leave it out.</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {section === 'more' && (
+        <Card>
+          <CardTitle>Additional sections</CardTitle>
+          <p className="mb-4 text-xs text-slate-500">Add anything else: languages, volunteering, publications, awards, driving licence, and so on.</p>
+          <div className="space-y-4">
+            {draft.extraSections.map((x, i) => (
+              <div key={x.id} className="space-y-3 rounded-lg border border-slate-200 p-4">
+                <Field id={`x-title-${i}`} label="Section title">
+                  <Input id={`x-title-${i}`} value={x.title} placeholder="e.g. Languages" onChange={(e) => set({ extraSections: draft.extraSections.map((y) => (y.id === x.id ? { ...y, title: e.target.value } : y)) })} />
+                </Field>
+                <Field id={`x-body-${i}`} label="Content" hint="One item per line works best.">
+                  <Textarea id={`x-body-${i}`} rows={3} value={x.body} onChange={(e) => set({ extraSections: draft.extraSections.map((y) => (y.id === x.id ? { ...y, body: e.target.value } : y)) })} />
+                </Field>
+                <div className="flex justify-end">
+                  <Button variant="ghost" size="sm" onClick={() => set({ extraSections: draft.extraSections.filter((y) => y.id !== x.id) })}><Trash2 className="h-3.5 w-3.5" /> Remove section</Button>
+                </div>
+              </div>
+            ))}
+            <Button variant="secondary" onClick={() => set({ extraSections: [...draft.extraSections, emptyExtraSection()] })}><Plus className="h-4 w-4" /> Add section</Button>
+          </div>
+        </Card>
+      )}
+
       {section === 'settings' && (
         <Card>
           <CardTitle>CV setup</CardTitle>
@@ -56,15 +150,6 @@ export function CvEditor({ draft, errors, onChange }: Props) {
             </Field>
             <Field id="cv-target" label="Target role" hint="Used for summary and keyword checks.">
               <Input id="cv-target" value={draft.targetRole} placeholder="e.g. Project Engineer" onChange={(e) => set({ targetRole: e.target.value })} />
-            </Field>
-            <Field id="cv-template" label="Template" hint={TEMPLATE_INFO[draft.template].description}>
-              <Select id="cv-template" value={draft.template} onChange={(e) => set({ template: e.target.value as ResumeTemplate })}>
-                {(Object.keys(TEMPLATE_INFO) as ResumeTemplate[]).map((t) => (
-                  <option key={t} value={t}>
-                    {TEMPLATE_INFO[t].label}
-                  </option>
-                ))}
-              </Select>
             </Field>
             <Field id="cv-language" label="CV language" hint="Multilingual wording is not auto-translated in this demo; write your text in the chosen language.">
               <Select id="cv-language" value={draft.language} onChange={(e) => set({ language: e.target.value as Resume['language'] })}>

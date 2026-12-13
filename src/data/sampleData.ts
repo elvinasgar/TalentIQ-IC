@@ -69,6 +69,11 @@ export function demoPortfolio(): Portfolio {
 
 const baseResume = (): Omit<Resume, 'id' | 'title' | 'template' | 'summary' | 'experience' | 'skills' | 'projects' | 'certifications' | 'education' | 'targetRole'> => ({
   language: 'en',
+  photo: '',
+  photoPosition: 'none',
+  accent: '#1f5eff',
+  extraSections: [],
+  attachment: null,
   personal: {
     fullName: DEMO_PERSONA_NAME,
     headline: 'Junior Civil Engineer',

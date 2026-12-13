@@ -48,7 +48,24 @@ export interface Preferences {
   compactTables: boolean;
 }
 
-export type ResumeTemplate = 'ats' | 'academic' | 'student' | 'executive' | 'technical';
+export type ResumeTemplate = 'ats' | 'minimal' | 'modern' | 'academic' | 'student' | 'executive' | 'technical';
+
+export type PhotoPosition = 'none' | 'top-left' | 'top-right' | 'sidebar';
+
+export interface ExtraSection {
+  id: ID;
+  title: string;
+  body: string;
+}
+
+/** The user's own original CV file (PDF / DOCX), kept as a data URL for download. */
+export interface AttachedFile {
+  name: string;
+  type: string;
+  size: number;
+  dataUrl: string;
+  uploadedAt: ISODate;
+}
 
 export interface ExperienceEntry {
   id: ID;
@@ -99,6 +116,13 @@ export interface Resume {
   skills: string[];
   certifications: string[];
   projects: ProjectEntry[];
+  /** Optional profile photo as a small JPEG data URL. */
+  photo: string;
+  photoPosition: PhotoPosition;
+  /** Accent colour used by visual templates, e.g. #1f5eff. */
+  accent: string;
+  extraSections: ExtraSection[];
+  attachment: AttachedFile | null;
   updatedAt: ISODate;
   createdAt: ISODate;
 }
@@ -129,10 +153,14 @@ export interface AnalysisCriterion {
   note: string; // explains how the score was derived
 }
 
+export type ReviewLens = 'ats' | 'hr' | 'hiring-manager';
+
 export interface ResumeAnalysis {
   id: ID;
   resumeId: ID;
   source: 'local-rules';
+  lens: ReviewLens;
+  layoutRisks: string[];
   overallScore: number;
   criteria: AnalysisCriterion[];
   strengths: string[];

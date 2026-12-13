@@ -13,6 +13,7 @@ import type {
 } from '../../types/models';
 import { STORAGE_KEYS, storage } from '../storage/storageAdapter';
 import { createCollection, createSingleton } from './repository';
+import { normalizeResume } from '../cv/resumeFactory';
 import {
   demoApplications,
   demoPortfolio,
@@ -29,7 +30,12 @@ export const repositories = {
   profile: createSingleton<Profile>(STORAGE_KEYS.profile, () => demoProfile()),
   preferences: createSingleton<Preferences>(STORAGE_KEYS.preferences, () => demoPreferences()),
   portfolio: createSingleton<Portfolio>(STORAGE_KEYS.portfolio, () => demoPortfolio()),
-  resumes: createCollection<Resume>(STORAGE_KEYS.resumes),
+  resumes: {
+    ...createCollection<Resume>(STORAGE_KEYS.resumes),
+    // Normalise on read so CVs saved before photos/extra sections existed still load.
+    list: () => createCollection<Resume>(STORAGE_KEYS.resumes).list().map((r) => normalizeResume(r)),
+    get: (id: string) => createCollection<Resume>(STORAGE_KEYS.resumes).list().map((r) => normalizeResume(r)).find((r) => r.id === id),
+  },
   resumeVersions: createCollection<ResumeVersion>(STORAGE_KEYS.resumeVersions),
   analyses: createCollection<ResumeAnalysis>(STORAGE_KEYS.analyses),
   jobs: createCollection<JobDescription>(STORAGE_KEYS.jobs),

@@ -11,6 +11,7 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import { TrackerPage } from './pages/TrackerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { EmailGuidePage } from './pages/EmailGuidePage';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="interview" element={<InterviewPage />} />
           <Route path="portfolio" element={<PortfolioPage />} />
           <Route path="tracker" element={<TrackerPage />} />
+          <Route path="email" element={<EmailGuidePage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>

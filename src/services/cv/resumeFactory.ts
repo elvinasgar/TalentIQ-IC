@@ -1,10 +1,18 @@
-import type { ExperienceEntry, EducationEntry, ProjectEntry, Resume, ResumeTemplate } from '../../types/models';
+import type { ExperienceEntry, EducationEntry, ExtraSection, ProjectEntry, Resume, ResumeTemplate } from '../../types/models';
 import { newId, nowIso } from '../utils/ids';
 
 export const TEMPLATE_INFO: Record<ResumeTemplate, { label: string; description: string }> = {
   ats: {
     label: 'ATS-friendly',
     description: 'Single column, plain headings and no graphics. Parsing depends on each system; no compatibility is guaranteed.',
+  },
+  minimal: {
+    label: 'Minimal',
+    description: 'Clean single column with a thin accent line. Good for most roles. Photo can be placed top-left or top-right.',
+  },
+  modern: {
+    label: 'Modern sidebar',
+    description: 'Two columns with a coloured sidebar and optional photo. Visually strong, but two-column layouts can confuse ATS parsers.',
   },
   academic: {
     label: 'Academic CV',
@@ -50,6 +58,11 @@ export function createBlankResume(title = 'New CV', template: ResumeTemplate = '
     skills: [],
     certifications: [],
     projects: [],
+    photo: '',
+    photoPosition: 'none',
+    accent: '#1f5eff',
+    extraSections: [],
+    attachment: null,
     createdAt: nowIso(),
     updatedAt: nowIso(),
   };
@@ -85,4 +98,23 @@ export function parseList(text: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean)
     .filter((s, i, arr) => arr.findIndex((x) => x.toLowerCase() === s.toLowerCase()) === i);
+}
+
+export function emptyExtraSection(): ExtraSection {
+  return { id: newId(), title: '', body: '' };
+}
+
+/** Fills in fields that older saved CVs do not have, so nothing breaks after an update. */
+export function normalizeResume(raw: Partial<Resume> & { id: string }): Resume {
+  const blank = createBlankResume(raw.title ?? 'CV', raw.template ?? 'ats');
+  return {
+    ...blank,
+    ...raw,
+    personal: { ...blank.personal, ...(raw.personal ?? {}) },
+    photo: raw.photo ?? '',
+    photoPosition: raw.photoPosition ?? 'none',
+    accent: raw.accent ?? '#1f5eff',
+    extraSections: raw.extraSections ?? [],
+    attachment: raw.attachment ?? null,
+  } as Resume;
 }

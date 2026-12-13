@@ -26,6 +26,10 @@ npm run preview    # serve the production build on :4173
 | Career Portfolio | Works | Edit, validate, export as a standalone HTML file |
 | Application Tracker | Works | Pipeline board + list, search, filter, sort, add/edit/delete, status moves |
 | Settings | Works | Profile, default template, AI status, export/reset/delete data |
+| Email & Gmail | Works | Gmail layout and search guide; CV hand-off with prefilled subject and body |
+
+CV Studio also includes: a visual template gallery (7 layouts), photo upload (resized in the browser), accent colour, extra sections (languages, volunteering, and so on), Word (.docx) export, Gmail hand-off, upload of your own PDF/Word file (kept on this device, up to 1.5 MB), and fictional professional CV examples.
+CV Analysis offers three review lenses (ATS, HR screener, project/hiring manager), layout checks, and a copy-paste AI review prompt. TalentIQ never calls an AI service for it.
 
 ## Demo vs real
 
@@ -67,7 +71,11 @@ See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` mus
 - Interface translation is not included; CV content can be written in English, Azerbaijani, Turkish or Russian.
 - Job URLs are stored for reference only. Browsers cannot fetch job pages reliably, so paste the text.
 - File upload accepts `.txt` and `.md` only. PDF and DOCX parsing needs a server.
-- Not built: Pricing, About, Contact, Features pages; admin pages; recruiter portal; subscriptions; voice and video interviews.
+- Not built: Pricing, About, Contact, Features, Login and Register pages; admin pages; recruiter portal; subscriptions; voice and video interviews.
+- Photos are not embedded in the Word (.docx) export. The PDF and on-screen versions include them.
+- Gmail cannot receive an attachment from a link. Users download the file and attach it in Gmail themselves.
+- Uploaded files and photos are stored in browser LocalStorage (about 5 MB in total), so large files may fail to save. The app shows a message when this happens.
+- Interface text is English. CV content can be written in English, Azerbaijani, Turkish or Russian.
 - Grammar checking, recruiter-perspective review and ATS-parsing guarantees are out of scope. No compatibility claims are made.
 - Data is per browser. Clearing site data erases it, so export a backup first.
 

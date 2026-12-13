@@ -1,7 +1,8 @@
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, CheckCircle2, FileText, Map, MessageSquare, ScanSearch, Sparkles, UserCircle, KanbanSquare } from 'lucide-react';
+import { ArrowRight, Briefcase, CheckCircle2, FileText, Map, MessageSquare, ScanSearch, UserCircle, KanbanSquare } from 'lucide-react';
 import { Badge } from '../components/ui';
+import { Logo } from '../components/layout/Logo';
 
 const scrollTo = (id: string) => (e: MouseEvent) => {
   e.preventDefault();
@@ -29,13 +30,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900 text-white"><Sparkles className="h-4 w-4" aria-hidden /></span>
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold text-navy-950">TalentIQ</span>
-              <span className="block text-[11px] text-slate-500">by IndustrCons</span>
-            </span>
-          </Link>
+          <Logo className="h-9" />
           <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-slate-600 md:flex">
             <a href="#modules" onClick={scrollTo("modules")} className="hover:text-navy-950">Modules</a>
             <a href="#how" onClick={scrollTo("how")} className="hover:text-navy-950">How it works</a>

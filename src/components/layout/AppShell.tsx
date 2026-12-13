@@ -6,17 +6,18 @@ import {
   KanbanSquare,
   LayoutDashboard,
   Map,
+  Mail,
   Menu,
   MessageSquare,
   ScanSearch,
   Settings,
-  Sparkles,
   UserCircle,
   X,
 } from 'lucide-react';
 import { useStored } from '../../hooks/useStored';
 import { repositories } from '../../services/repositories';
 import { getAIStatus } from '../../services/ai/aiGateway';
+import { Logo } from './Logo';
 
 export const NAV_ITEMS = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -27,6 +28,7 @@ export const NAV_ITEMS = [
   { to: '/app/interview', label: 'Interview Simulator', icon: MessageSquare },
   { to: '/app/portfolio', label: 'Career Portfolio', icon: UserCircle },
   { to: '/app/tracker', label: 'Application Tracker', icon: KanbanSquare },
+  { to: '/app/email', label: 'Email & Gmail', icon: Mail },
   { to: '/app/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -49,14 +51,8 @@ export function AppShell() {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center gap-2.5 px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-          <Sparkles className="h-4 w-4" aria-hidden />
-        </div>
-        <div className="leading-tight">
-          <p className="text-sm font-semibold text-white">TalentIQ</p>
-          <p className="text-[11px] text-navy-700 text-slate-400">by IndustrCons</p>
-        </div>
+      <div className="px-4 pb-2 pt-4">
+        <Logo onDark className="h-16" />
       </div>
 
       <nav aria-label="Main navigation" className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
@@ -122,7 +118,7 @@ export function AppShell() {
           <button className="rounded-md p-2 text-navy-900 hover:bg-slate-100 lg:hidden" aria-label="Open navigation" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <p className="text-sm font-medium text-slate-500 lg:hidden">TalentIQ</p>
+          <div className="lg:hidden"><Logo className="h-8" /></div>
           <div className="ml-auto hidden text-xs text-slate-500 sm:block">
             Your data is stored in this browser only.
           </div>
