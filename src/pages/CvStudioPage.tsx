@@ -1,3 +1,4 @@
+import { cloneData } from '../services/utils/clone';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Copy, Download, FileText, FilePlus2, History, Mail, Paperclip, Printer, RotateCcw, Save, Trash2, X } from 'lucide-react';
@@ -38,7 +39,7 @@ export function CvStudioPage() {
   const [fileError, setFileError] = useState('');
 
   useEffect(() => {
-    setDraft(saved ? structuredClone(saved) : null);
+    setDraft(saved ? cloneData(saved) : null);
     setDirty(false);
     setErrors({});
     setFileError('');
@@ -106,14 +107,14 @@ export function CvStudioPage() {
     if (!draft) return;
     const label = `Version ${versions.filter((v) => v.resumeId === draft.id).length + 1} · ${new Date().toLocaleDateString()}`;
     // Versions do not store the uploaded file, to keep LocalStorage use low.
-    const version: ResumeVersion = { id: newId(), resumeId: draft.id, label, snapshot: { ...structuredClone(draft), attachment: null }, createdAt: nowIso() };
+    const version: ResumeVersion = { id: newId(), resumeId: draft.id, label, snapshot: { ...cloneData(draft), attachment: null }, createdAt: nowIso() };
     repositories.resumeVersions.upsert(version);
     setMessage(`Saved as “${label}”.`);
   };
 
   const restore = (v: ResumeVersion) => {
     if (!draft) return;
-    const restored: Resume = { ...structuredClone(v.snapshot), id: draft.id, attachment: draft.attachment, updatedAt: nowIso() };
+    const restored: Resume = { ...cloneData(v.snapshot), id: draft.id, attachment: draft.attachment, updatedAt: nowIso() };
     setDraft(restored);
     setDirty(true);
     setMessage('Version loaded into the editor. Save to keep it.');

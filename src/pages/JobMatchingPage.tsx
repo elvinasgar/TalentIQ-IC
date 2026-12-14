@@ -5,6 +5,7 @@ import { useStored, useTransientMessage } from '../hooks/useStored';
 import { repositories } from '../services/repositories';
 import { matchJob } from '../services/analysis/jobMatcher';
 import { buildCoverLetterDraft } from '../services/career/coverLetter';
+import { CvVacancyCompare } from '../components/match/CvVacancyCompare';
 import { newId, nowIso } from '../services/utils/ids';
 import type { JobDescription, JobMatchResult } from '../types/models';
 
@@ -107,7 +108,13 @@ export function JobMatchingPage() {
 
       {message && <div role="status" className="mt-4 rounded-lg border border-brand-100 bg-brand-50 px-4 py-2.5 text-sm text-brand-600">{message}</div>}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div className="mt-6">
+        <CvVacancyCompare />
+      </div>
+
+      <h2 className="mt-10 text-lg font-semibold text-navy-950">Saved job descriptions · skill-taxonomy matching</h2>
+
+      <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         {/* Left: add + list jobs */}
         <div className="space-y-6">
           <Card>

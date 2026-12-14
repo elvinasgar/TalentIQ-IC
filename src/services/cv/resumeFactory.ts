@@ -1,3 +1,4 @@
+import { cloneData } from '../utils/clone';
 import type { ExperienceEntry, EducationEntry, ExtraSection, ProjectEntry, Resume, ResumeTemplate } from '../../types/models';
 import { newId, nowIso } from '../utils/ids';
 
@@ -70,7 +71,7 @@ export function createBlankResume(title = 'New CV', template: ResumeTemplate = '
 
 export function duplicateResume(resume: Resume, title: string): Resume {
   return {
-    ...structuredClone(resume),
+    ...cloneData(resume),
     id: newId(),
     title,
     createdAt: nowIso(),

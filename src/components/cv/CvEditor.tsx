@@ -6,6 +6,7 @@ import { TEMPLATE_INFO, emptyEducation, emptyExperience, emptyExtraSection, pars
 import { TemplateGallery } from './TemplateGallery';
 import { shrinkImage } from '../../services/utils/files';
 import { suggestBulletRewrite } from '../../services/cv/writingAssistant';
+import { newId } from '../../services/utils/ids';
 
 interface Props {
   draft: Resume;
@@ -358,7 +359,7 @@ export function CvEditor({ draft, errors, onChange }: Props) {
                   set({
                     projects: [
                       ...draft.projects,
-                      { id: crypto.randomUUID(), name: '', role: '', description: '', url: '', tags: [] },
+                      { id: newId(), name: '', role: '', description: '', url: '', tags: [] },
                     ],
                   })
                 }

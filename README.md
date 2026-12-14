@@ -20,6 +20,7 @@ npm run preview    # serve the production build on :4173
 | Dashboard | Works | Profile completeness, KPIs, pipeline, next steps |
 | CV Studio | Works | Create, edit, validate, duplicate, delete, versions, live preview, PDF export, print |
 | CV Analysis | Works | **Rule-based** score with weighted, explained criteria (not AI) |
+| CV vs Vacancy | Works | Upload your CV (PDF, Word, .txt, .md) or pick a CV from CV Studio, then compare with any vacancy in any profession. **Rule-based**, files are read in the browser only |
 | Job Matching | Works | Paste/upload .txt/.md job description; **rule-based** match; cover letter is a **demo template** |
 | Career Roadmap | Works | **Template-based** (demo), industry × level library |
 | Interview Simulator | Works | Demo question bank; **rule-based** feedback; STAR template |
@@ -70,7 +71,8 @@ See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` mus
 - No real AI analysis, rewriting, or generated interview questions. The `aiGateway` is ready for a server endpoint.
 - Interface translation is not included; CV content can be written in English, Azerbaijani, Turkish or Russian.
 - Job URLs are stored for reference only. Browsers cannot fetch job pages reliably, so paste the text.
-- File upload accepts `.txt` and `.md` only. PDF and DOCX parsing needs a server.
+- PDF and Word reading happens in the browser. Scanned PDFs have no text layer and must be pasted instead. Formatting such as tables and columns may come out in a different order.
+- The comparison is keyword overlap, not an assessment of the candidate. It does not understand meaning, synonyms in other languages, or seniority beyond the years stated.
 - Not built: Pricing, About, Contact, Features, Login and Register pages; admin pages; recruiter portal; subscriptions; voice and video interviews.
 - Photos are not embedded in the Word (.docx) export. The PDF and on-screen versions include them.
 - Gmail cannot receive an attachment from a link. Users download the file and attach it in Gmail themselves.
@@ -86,6 +88,12 @@ See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` mus
 3. Implement the server AI endpoint with provider keys, structured JSON validation, usage logging and quotas.
 4. Add the missing public and admin pages once the core flows are backed by real data.
 
+## Stability
+
+The app wraps every screen in an error boundary. If saved data is damaged, the user sees a recovery panel with **Reload** and **Clear saved data** buttons instead of a blank page.
+
 ## Single-file preview
 
 `dist/` holds the production build. To make a single HTML file that opens without a server, run `npm run build`, then inline `dist/assets/*.js` and `dist/assets/*.css` into `dist/index.html`. The project is not configured to do this automatically.
+
+PDF and Word reading loads extra files on demand, so the single HTML file cannot read PDFs or Word files. Use the GitHub Pages version for those.
