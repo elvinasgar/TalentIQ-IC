@@ -118,7 +118,7 @@ export function AppShell() {
           <button className="rounded-md p-2 text-navy-900 hover:bg-slate-100 lg:hidden" aria-label="Open navigation" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <div className="lg:hidden"><Logo className="h-8" /></div>
+          <div className="lg:hidden"><Logo className="h-12" withText /></div>
           <div className="ml-auto hidden text-xs text-slate-500 sm:block">
             Your data is stored in this browser only.
           </div>

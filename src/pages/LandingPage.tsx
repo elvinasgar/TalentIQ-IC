@@ -30,7 +30,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Logo className="h-9" />
+          <Logo className="h-14" withText />
           <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-slate-600 md:flex">
             <a href="#modules" onClick={scrollTo("modules")} className="hover:text-navy-950">Modules</a>
             <a href="#how" onClick={scrollTo("how")} className="hover:text-navy-950">How it works</a>
@@ -176,7 +176,7 @@ export function LandingPage() {
 
       <footer className="border-t border-slate-200 py-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>TalentIQ by IndustrCons · Your Career. Your Potential. Your Next Opportunity.</p>
+          <p>TalentIQ · Your Career. Your Potential. Your Next Opportunity.</p>
           <p>Frontend MVP · Data stored in your browser</p>
         </div>
       </footer>
