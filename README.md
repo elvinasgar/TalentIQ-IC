@@ -28,6 +28,12 @@ npm run preview    # serve the production build on :4173
 | Application Tracker | Works | Pipeline board + list, search, filter, sort, add/edit/delete, status moves |
 | Settings | Works | Profile, default template, AI status, export/reset/delete data |
 | Email & Gmail | Works | Gmail layout and search guide; CV hand-off with prefilled subject and body |
+| Vacancies | Works | Fictional sample vacancies in 8 fields; save one and compare it with your CV |
+| Skill Gap | Works | **Rule-based** comparison of one CV with every sample role; shows skills to develop most often |
+| Follow-up Assistant | Works | Finds applications waiting for a reply and drafts a follow-up; Gmail hand-off, nothing is sent |
+| Motivation Letter | Works | **Demo template** built from profile and CV facts; English only for now |
+| LinkedIn & GitHub | Works | Text drafts for the LinkedIn headline, About section and a GitHub profile README |
+| Statistics | Works | Counts by status, applications per month and CV score history, from local data only |
 
 CV Studio also includes: a visual template gallery (7 layouts), photo upload (resized in the browser), accent colour, extra sections (languages, volunteering, and so on), Word (.docx) export, Gmail hand-off, upload of your own PDF/Word file (kept on this device, up to 1.5 MB), and fictional professional CV examples.
 CV Analysis offers three review lenses (ATS, HR screener, project/hiring manager), layout checks, and a copy-paste AI review prompt. TalentIQ never calls an AI service for it.
@@ -69,7 +75,8 @@ See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` mus
 - No login, registration, password recovery or account system. Settings explains this.
 - No backend, so no public hosted portfolio URL. Export the HTML file and host it yourself.
 - No real AI analysis, rewriting, or generated interview questions. The `aiGateway` is ready for a server endpoint.
-- Interface translation is not included; CV content can be written in English, Azerbaijani, Turkish or Russian.
+- Interface language: English and Azerbaijani (switch in the header). Translation covers navigation, the landing page and the new pages. The Dashboard, CV Studio, CV Analysis, Tracker, Interview, Roadmap, Portfolio, Email and Settings screens are still English.
+- Motivation letter and follow-up drafts: the letter is English only; follow-up drafts follow the interface language.
 - Job URLs are stored for reference only. Browsers cannot fetch job pages reliably, so paste the text.
 - PDF and Word reading happens in the browser. Scanned PDFs have no text layer and must be pasted instead. Formatting such as tables and columns may come out in a different order.
 - The comparison is keyword overlap, not an assessment of the candidate. It does not understand meaning, synonyms in other languages, or seniority beyond the years stated.
@@ -77,7 +84,6 @@ See `.env.example`. There are no secrets in the frontend. `VITE_AI_ENDPOINT` mus
 - Photos are not embedded in the Word (.docx) export. The PDF and on-screen versions include them.
 - Gmail cannot receive an attachment from a link. Users download the file and attach it in Gmail themselves.
 - Uploaded files and photos are stored in browser LocalStorage (about 5 MB in total), so large files may fail to save. The app shows a message when this happens.
-- Interface text is English. CV content can be written in English, Azerbaijani, Turkish or Russian.
 - Grammar checking, recruiter-perspective review and ATS-parsing guarantees are out of scope. No compatibility claims are made.
 - Data is per browser. Clearing site data erases it, so export a backup first.
 

@@ -12,6 +12,12 @@ import { TrackerPage } from './pages/TrackerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { EmailGuidePage } from './pages/EmailGuidePage';
+import { SkillGapPage } from './pages/SkillGapPage';
+import { VacanciesPage } from './pages/VacanciesPage';
+import { FollowUpPage } from './pages/FollowUpPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { MotivationLetterPage } from './pages/MotivationLetterPage';
+import { ProfilesPage } from './pages/ProfilesPage';
 
 export default function App() {
   return (
@@ -28,6 +34,12 @@ export default function App() {
           <Route path="portfolio" element={<PortfolioPage />} />
           <Route path="tracker" element={<TrackerPage />} />
           <Route path="email" element={<EmailGuidePage />} />
+          <Route path="vacancies" element={<VacanciesPage />} />
+          <Route path="followup" element={<FollowUpPage />} />
+          <Route path="skills" element={<SkillGapPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="letter" element={<MotivationLetterPage />} />
+          <Route path="profiles" element={<ProfilesPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>

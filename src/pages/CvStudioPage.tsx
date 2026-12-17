@@ -244,7 +244,7 @@ export function CvStudioPage() {
       ) : (
         <div className="mt-6 grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_minmax(0,1fr)]">
           {/* Left column: list, original file, versions, examples */}
-          <aside className="space-y-3">
+          <aside className="min-w-0 space-y-3">
             <Card className="p-3">
               <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Your CVs</p>
               <ul className="space-y-1">
